@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FieldOps Agentic Desk — Open Industrial Instrumentation &amp; Safety Diagnostics</title>
+  <meta name="description" content="Open-source, browser-native industrial instrumentation and safety diagnostics agentic website built on IEC 60751, IEC 60584, NAMUR NE43, IEC 60534, IEC 61508, and ISA-18.2 public standards.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <img src="favicon.svg" alt="" width="36" height="36" class="brand-icon">
+        <div>
+          <h1>FieldOps Agentic Desk</h1>
+          <p class="subtitle">Browser-Native Instrumentation &amp; Safety Diagnostics · Open Agentic Web</p>
+        </div>
+      </div>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="#loop-panel">4–20 mA</a>
+        <a href="#sensor-panel">PT100 / TC</a>
+        <a href="#valve-voting-panel">Cv &amp; 2oo3</a>
+        <a href="#workorder-panel">Work Order</a>
+        <a href="#assistant" class="nav-cta">AI Assistant</a>
+        <button type="button" id="theme-toggle" class="btn-secondary" aria-label="Switch color theme">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="standards-facts" class="facts-banner" aria-labelledby="facts-heading">
+      <div class="facts-header">
+        <h2 id="facts-heading">Public International Standards · Local Browser Execution</h2>
+        <span class="pill pill-info">Open Agentic Web MVP</span>
+      </div>
+      <div class="facts-grid">
+        <p id="desk-standards-note"><strong>Standards implemented:</strong> NAMUR NE43 (4–20 mA fault bands &amp; loop headroom), IEC 60751:2022 (PT100 Callendar–Van Dusen), IEC 60584-1 (Type K, J, S thermocouples at 0 °C CJC), IEC 60534-2-1 (liquid control valve Kv/Cv &amp; choked flow), IEC 61508/61511 (2oo3 voting degradation), and ISA-18.2 (alarm rationalization KPIs).</p>
+        <p id="desk-scope-note"><strong>Desk scope:</strong> Engineering calculations, sensor drift verification, 2oo3 voting simulation, and downloadable JSON/Markdown maintenance work orders. This static browser desk contains zero proprietary or plant-specific data and cannot connect to live DCS/PLC/SIS hardware, modify control setpoints, approve live safety bypasses, or dispatch external CMMS tickets.</p>
+        <p id="desk-privacy-note"><strong>Privacy &amp; BYOK notice:</strong> All calculators run locally in JavaScript in your browser. When you use the AI assistant below, your chat messages and the page data it reads are sent directly from your browser to the LLM provider you configure (Bring Your Own Key). Irreversible work-order issuance always prompts for explicit confirmation first.</p>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Panel 1: 4-20 mA & NAMUR NE43 -->
+      <section id="loop-panel" class="card" aria-labelledby="loop-heading">
+        <div class="card-head">
+          <div>
+            <span class="std-tag">NAMUR NE43</span>
+            <h2 id="loop-heading">4–20 mA Loop Diagnostic</h2>
+          </div>
+          <span id="loop-status-pill" class="pill pill-neutral">Ready</span>
+        </div>
+        <form id="loop-form" class="tool-form" novalidate>
+          <div class="field-row">
+            <label>LRV (4 mA)
+              <input id="loop-lrv" type="number" step="any" value="0" required>
+            </label>
+            <label>URV (20 mA)
+              <input id="loop-urv" type="number" step="any" value="100" required>
+            </label>
+            <label>Unit
+              <input id="loop-unit" type="text" maxlength="20" value="bar">
+            </label>
+          </div>
+          <div class="field-row">
+            <label>Measured mA (optional if PV set)
+              <input id="loop-ma" type="number" step="any" value="12.0" placeholder="e.g. 3.4 or 12.0">
+            </label>
+            <label>Target PV (optional)
+              <input id="loop-pv" type="number" step="any" placeholder="Compute mA from PV">
+            </label>
+          </div>
+          <div class="field-row">
+            <label>Loop Supply (V DC)
+              <input id="loop-supply" type="number" step="any" value="24">
+            </label>
+            <label>Total Load (Ω)
+              <input id="loop-load" type="number" step="any" value="250">
+            </label>
+            <label>Min Tx Voltage (V)
+              <input id="loop-minv" type="number" step="any" value="12">
+            </label>
+          </div>
+          <p id="loop-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Run Loop Diagnostic</button>
+            <button type="button" id="loop-to-wo" class="btn-secondary">Add Finding to Work Order</button>
+          </div>
+        </form>
+        <div class="meter-track" aria-label="4 to 20 mA signal bar">
+          <div id="loop-meter-fill" class="meter-fill" style="width: 50%"></div>
+        </div>
+        <div class="meter-scale">
+          <span>0 mA</span><span>3.6 Fault</span><span>4 mA (0%)</span><span>12 mA (50%)</span><span>20 mA (100%)</span><span>21+ Fault</span>
+        </div>
+        <div id="loop-result" class="result-box" aria-live="polite"></div>
+      </section>
+
+      <!-- Panel 2: IEC 60751 PT100 & IEC 60584 Thermocouple -->
+      <section id="sensor-panel" class="card" aria-labelledby="sensor-heading">
+        <div class="card-head">
+          <div>
+            <span class="std-tag">IEC 60751 · IEC 60584</span>
+            <h2 id="sensor-heading">PT100 &amp; Thermocouple Drift Check</h2>
+          </div>
+          <span id="sensor-status-pill" class="pill pill-neutral">Ready</span>
+        </div>
+        <form id="sensor-form" class="tool-form" novalidate>
+          <div class="field-row">
+            <label>Sensor Standard
+              <select id="sensor-type">
+                <option value="PT100">PT100 RTD (IEC 60751, Ω)</option>
+                <option value="TC_K">Type K Thermocouple (IEC 60584, mV)</option>
+                <option value="TC_J">Type J Thermocouple (IEC 60584, mV)</option>
+                <option value="TC_S">Type S Thermocouple (IEC 60584, mV)</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label>Reference Temp (°C)
+              <input id="sensor-temp" type="number" step="any" value="100" placeholder="e.g. 100">
+            </label>
+            <label>Measured Signal (Ω or mV, optional)
+              <input id="sensor-signal" type="number" step="any" value="138.85" placeholder="Compare for drift">
+            </label>
+          </div>
+          <p id="sensor-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Calculate &amp; Check Drift</button>
+            <button type="button" id="sensor-to-wo" class="btn-secondary">Add Drift Finding to Work Order</button>
+          </div>
+        </form>
+        <div id="sensor-result" class="result-box" aria-live="polite"></div>
+      </section>
+
+      <!-- Panel 3: Control Valve Cv Sizing & 2oo3 Voting Logic -->
+      <section id="valve-voting-panel" class="card" aria-labelledby="valve-heading">
+        <div class="card-head">
+          <div>
+            <span class="std-tag">IEC 60534 · IEC 61508</span>
+            <h2 id="valve-heading">Control Valve Cv &amp; 2oo3 Voting Simulator</h2>
+          </div>
+          <span id="vv-status-pill" class="pill pill-neutral">Ready</span>
+        </div>
+
+        <h3 class="sub-heading">Liquid Control Valve Cv Sizing (IEC 60534-2-1)</h3>
+        <form id="valve-form" class="tool-form" novalidate>
+          <div class="field-row">
+            <label>Flow Q (m³/h)
+              <input id="valve-flow" type="number" step="any" value="45" required>
+            </label>
+            <label>P1 Upstream (bar a)
+              <input id="valve-p1" type="number" step="any" value="10" required>
+            </label>
+            <label>P2 Downstream (bar a)
+              <input id="valve-p2" type="number" step="any" value="6" required>
+            </label>
+          </div>
+          <div class="field-row">
+            <label>Specific Gravity (SG)
+              <input id="valve-sg" type="number" step="any" value="1.0">
+            </label>
+            <label>Vapor Press Pv (bar a)
+              <input id="valve-pv" type="number" step="any" value="0.023">
+            </label>
+            <label>Recovery Factor FL
+              <input id="valve-fl" type="number" step="any" value="0.90">
+            </label>
+          </div>
+          <p id="valve-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Calculate Cv / Kv</button>
+          </div>
+        </form>
+        <div id="valve-result" class="result-box" aria-live="polite"></div>
+
+        <hr class="divider">
+
+        <h3 class="sub-heading">2oo3 Safety Voting Logic Simulator (IEC 61508/61511)</h3>
+        <form id="voting-form" class="tool-form" novalidate>
+          <div class="field-row">
+            <label>Channel A
+              <select id="vote-cha">
+                <option value="normal" selected>Normal</option>
+                <option value="tripped">Tripped</option>
+                <option value="fault_bad">Fault / Bad Quality</option>
+                <option value="bypassed">Maintenance Bypass</option>
+              </select>
+            </label>
+            <label>Channel B
+              <select id="vote-chb">
+                <option value="normal" selected>Normal</option>
+                <option value="tripped">Tripped</option>
+                <option value="fault_bad">Fault / Bad Quality</option>
+                <option value="bypassed">Maintenance Bypass</option>
+              </select>
+            </label>
+            <label>Channel C
+              <select id="vote-chc">
+                <option value="normal">Normal</option>
+                <option value="tripped">Tripped</option>
+                <option value="fault_bad" selected>Fault / Bad Quality</option>
+                <option value="bypassed">Maintenance Bypass</option>
+              </select>
+            </label>
+          </div>
+          <p id="voting-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Evaluate 2oo3 Voting</button>
+            <button type="button" id="voting-to-wo" class="btn-secondary">Add Channel Fault to Work Order</button>
+          </div>
+        </form>
+        <div id="voting-result" class="result-box" aria-live="polite"></div>
+      </section>
+
+      <!-- Panel 4: Field Maintenance Work Order & Isolation Checklist -->
+      <section id="workorder-panel" class="card" aria-labelledby="wo-heading">
+        <div class="card-head">
+          <div>
+            <span class="std-tag">ISA-18.2 · LOTO CHECKLIST</span>
+            <h2 id="wo-heading">Field Maintenance Work Order Cart</h2>
+          </div>
+          <div class="badge-group">
+            <span id="wo-count-badge" class="pill pill-info">0 items</span>
+            <span id="wo-version-badge" class="pill pill-neutral">v0</span>
+          </div>
+        </div>
+
+        <form id="wo-add-form" class="tool-form" novalidate>
+          <div class="field-row">
+            <label>Instrument Tag
+              <input id="wo-tag" type="text" maxlength="40" placeholder="e.g. PT-204A" required>
+            </label>
+            <label>Category
+              <select id="wo-category">
+                <option value="loop-check">4–20 mA Loop / NAMUR NE43</option>
+                <option value="sensor-cal">PT100 / Thermocouple Calibration</option>
+                <option value="valve-cv">Control Valve Cv / Stroke Check</option>
+                <option value="voting-sil">2oo3 Voting / SIF Channel</option>
+                <option value="alarm-rat">ISA-18.2 Alarm Rationalization</option>
+              </select>
+            </label>
+            <label>Priority
+              <select id="wo-priority">
+                <option value="P1-Safety">P1-Safety</option>
+                <option value="P2-Urgent" selected>P2-Urgent</option>
+                <option value="P3-Routine">P3-Routine</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="grow">Diagnostic Finding / Action Summary
+              <input id="wo-summary" type="text" maxlength="240" placeholder="e.g. NAMUR NE43 downscale fault at 3.4 mA; inspect 24 V DC supply and fuse" required>
+            </label>
+            <label>Standard Ref (optional)
+              <input id="wo-stdref" type="text" maxlength="60" placeholder="e.g. NAMUR NE43">
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-secondary">Add Task to Checklist</button>
+            <button type="button" id="wo-clear-btn" class="btn-ghost">Clear Draft Cart</button>
+          </div>
+        </form>
+
+        <ul id="wo-cart-list" class="wo-list" aria-label="Draft work order checklist items"></ul>
+
+        <hr class="divider">
+
+        <h3 class="sub-heading">Issue Final Work Order (Irreversible Export Record)</h3>
+        <form id="wo-issue-form" class="tool-form" novalidate>
+          <div class="field-row">
+            <label>Assigned Technician
+              <input id="wo-technician" type="text" maxlength="80" placeholder="e.g. Alex Chen" required>
+            </label>
+            <label>Plant Area / Unit
+              <input id="wo-area" type="text" maxlength="80" placeholder="e.g. Feedwater Pump Area" required>
+            </label>
+          </div>
+          <div class="field-row">
+            <label>Isolation / Safety Mode
+              <select id="wo-isolation">
+                <option value="loto-required">LOTO Required (Lockout / Tagout)</option>
+                <option value="bypass-authorized">Authorized SIF Bypass / Override</option>
+                <option value="non-intrusive">Non-Intrusive Verification Only</option>
+              </select>
+            </label>
+            <label class="grow">Field Notes (optional)
+              <input id="wo-notes" type="text" maxlength="300" placeholder="Permit prerequisites or shift handoff notes">
+            </label>
+          </div>
+          <p id="wo-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn-danger">Issue Field Work Order</button>
+          </div>
+        </form>
+
+        <div id="wo-receipt" class="receipt-box" hidden aria-live="polite">
+          <div class="receipt-head">
+            <h3 id="wo-receipt-title">Issued Work Order</h3>
+            <span id="wo-receipt-id" class="pill pill-ok"></span>
+          </div>
+          <pre id="wo-receipt-body" class="receipt-pre"></pre>
+          <div class="form-actions">
+            <button type="button" id="wo-download-json" class="btn-primary">Download JSON</button>
+            <button type="button" id="wo-download-md" class="btn-secondary">Download Markdown</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Official Open Agentic Web Assistant Mount -->
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <div class="assistant-intro">
+        <h2 id="assistant-heading">Ask FieldOps Agentic Desk</h2>
+        <p>Run 4–20 mA NAMUR NE43 diagnostics, IEC 60751 PT100 or IEC 60584 thermocouple drift checks, IEC 60534 valve Cv sizing, 2oo3 voting simulations, and build or issue a confirmed field maintenance work order.</p>
+        <p class="assistant-note">Your messages and this page's data go directly from your browser to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      </div>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>FieldOps Agentic Desk · MIT License · Strictly Public International Engineering Standards (Zero Proprietary Data)</span>
+      <span id="desk-standards-footer">IEC 60751 · IEC 60584 · NAMUR NE43 · IEC 60534 · IEC 61508 · ISA-18.2</span>
+    </div>
+  </footer>
+</body>
+</html>

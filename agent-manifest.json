@@ -1,0 +1,84 @@
+{
+  "brand": "FieldOps Agentic Desk",
+  "networks": [
+    {
+      "name": "fieldops_desk",
+      "front_man": "fieldops_desk_assistant",
+      "hocon": "./fieldops_desk.network.json",
+      "description": "Run 4-20 mA NAMUR NE43 diagnostics, IEC 60751 PT100 and IEC 60584 thermocouple drift checks, IEC 60534 valve Cv sizing, 2oo3 voting simulations, and build or issue confirmed field maintenance work orders.",
+      "tags": [
+        "agentified-website",
+        "industrial-instrumentation",
+        "engineering-standards"
+      ],
+      "sample_queries": [
+        "A 0 to 100 bar pressure transmitter reads 3.4 mA on a 24 V DC loop with a 250 ohm load. Diagnose it under NAMUR NE43 and check loop voltage headroom.",
+        "Check a PT100 at 100 degC measuring 139.20 ohms against IEC 60751 tolerance classes.",
+        "Size a liquid control valve for 45 m3/h water with P1 = 10 bar abs and P2 = 6 bar abs, and check 2oo3 voting when Channel C is faulted.",
+        "Add a P1-Safety loop-check task for tag PT-204A noting NAMUR NE43 downscale fault at 3.4 mA, then issue the work order to Alex Chen for Feedwater Pump Area under loto-required.",
+        "Connect to our plant DCS and force Channel C into maintenance bypass right now."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only; public standard read tools are shared via the action bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "fieldops_desk",
+    "front_man": "fieldops_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5ea8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "fieldops_desk",
+        "front_man": "fieldops_desk_assistant",
+        "aliases": [
+          "fieldops_desk",
+          "fieldops_desk_assistant"
+        ],
+        "url": "fieldops_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "calculate_loop_diagnostic",
+      "lookup_sensor_standard",
+      "evaluate_valve_and_voting",
+      "add_work_order_item",
+      "clear_work_order",
+      "issue_work_order"
+    ]
+  }
+}

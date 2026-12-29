@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "fieldops_desk",
+      "front_man": "fieldops_desk_assistant",
+      "aliases": [
+        "fieldops_desk",
+        "fieldops_desk_assistant"
+      ],
+      "url": "fieldops_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
